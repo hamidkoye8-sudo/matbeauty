@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MAT Beauty - فرۆشگای ئۆنلاین</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Noto Sans Arabic', sans-serif; background-color: #f8f6f4; }
+  </style>
+</head>
+<body class="text-gray-800">
+
+  <!-- Header -->
+  <header class="bg-white shadow-sm sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <img src="matbeuaty.png" alt="MAT Beauty" onerror="this.style.display='none'" class="h-10 w-10 rounded-full object-cover border border-gray-200" />
+        <div>
+          <h1 class="text-lg font-bold text-gray-900 leading-tight">MAT Beauty</h1>
+          <p class="text-xs text-gray-500">جوانکاری و چاودێری پێست</p>
+        </div>
+      </div>
+
+      <button onclick="toggleCart()" class="relative bg-gray-900 text-white px-4 py-2 rounded-full text-sm font-medium flex items-center gap-2 hover:bg-gray-800 transition">
+        <span>سەبەتە</span>
+        <span id="cart-count" class="bg-rose-500 text-white text-xs rounded-full px-2 py-0.5">0</span>
+      </button>
+    </div>
+
+    <!-- Search -->
+    <div class="max-w-6xl mx-auto px-4 pb-3">
+      <input id="search-input" type="text" oninput="renderProducts()" placeholder="گەڕان بەدوای بەرهەم یان براند (بۆ نموونە: The Ordinary, CeraVe, AXIS-Y)..."
+        class="w-full bg-gray-100 border border-gray-200 rounded-full px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-300" />
+    </div>
+  </header>
+
+  <!-- Filters -->
+  <div class="max-w-6xl mx-auto px-4 py-4 flex gap-2 overflow-x-auto">
+    <button onclick="setCategory('هەمووی')" class="cat-btn bg-gray-900 text-white px-4 py-1.5 rounded-full text-sm whitespace-nowrap">هەمووی (٤٠)</button>
+    <button onclick="setCategory('دژەخۆر')" class="cat-btn bg-white text-gray-700 border px-4 py-1.5 rounded-full text-sm whitespace-nowrap">دژەخۆر</button>
+    <button onclick="setCategory('چاودێری پێست')" class="cat-btn bg-white text-gray-700 border px-4 py-1.5 rounded-full text-sm whitespace-nowrap">چاودێری پێست</button>
+    <button onclick="setCategory('چاودێری قژ')" class="cat-btn bg-white text-gray-700 border px-4 py-1.5 rounded-full text-sm whitespace-nowrap">چاودێری قژ</button>
+    <button onclick="setCategory('مەیکئەپ')" class="cat-btn bg-white text-gray-700 border px-4 py-1.5 rounded-full text-sm whitespace-nowrap">مەیکئەپ</button>
+  </div>
+
+  <!-- Products Grid -->
+  <main class="max-w-6xl mx-auto px-4 pb-12">
+    <div id="products-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+  </main>
+
+  <!-- Cart Modal -->
+  <div id="cart-modal" class="fixed inset-0 bg-black/50 hidden z-50 flex items-end md:items-center justify-center">
+    <div class="bg-white w-full md:max-w-md rounded-t-2xl md:rounded-2xl p-5 max-h-[85vh] flex flex-col">
+      <div class="flex justify-between items-center border-b pb-3 mb-3">
+        <h2 class="font-bold text-lg">سەبەتەی کڕین</h2>
+        <button onclick="toggleCart()" class="text-gray-500 text-xl font-bold">&times;</button>
+      </div>
+      <div id="cart-items" class="overflow-y-auto flex-1 space-y-3"></div>
+      <div class="border-t pt-3 mt-3">
+        <div class="flex justify-between font-bold text-base mb-3">
+          <span>کۆی گشتی:</span>
+          <span id="cart-total">0 د.ع</span>
+        </div>
+        <button onclick="orderWhatsApp()" class="w-full bg-green-600 text-white py-3 rounded-xl font-bold hover:bg-green-700 transition">
+          ناردنی داواکاری بە واتسئەپ
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const products = [
+      { id: 0, brand: "The Ordinary", name: "دژەخۆری Mineral UV Filters SPF 30 (50mL)", category: "دژەخۆر", price: 13000, desc: "پارێزگاری تەواو لە تیشکی UVA/UVB لەگەڵ دژە ئۆکسیدانت.", img: "ordinary-spf30.jpg" },
+      { id: 32, brand: "Nexuss Pharma", name: "دژەخۆری Sun Control SPF 50 (75mL)", category: "دژەخۆر", price: 12000, desc: "پارێزگاری فراوان لە تیشکی خۆر، بێ چەوری و دژە ڕەشبوونەوە.", img: "p32-nexuss-spf50.jpg" },
+      { id: 33, brand: "SOME BY MI", name: "دژەخۆری Truecica Mineral Calming Tone-Up SPF 50+ (50mL)", category: "دژەخۆر", price: 12000, desc: "هێورکەرەوە و ڕێکخەری ڕەنگی پێست بە نیاسینامید ٢٪.", img: "p33-somebymi-spf50.jpg" },
+      { id: 34, brand: "AXIS-Y", name: "دژەخۆری Biome Double Defense Sunscreen SPF 50+ (50mL)", category: "دژەخۆر", price: 12000, desc: "پارێزگاری دوو لایەنەی سووک بۆ پێست.", img: "p34-axisy-biome-spf50.jpg" },
+      { id: 35, brand: "Dr. Lana", name: "شامپۆی Doctor Hair Anti Hair Loss (500mL)", category: "چاودێری قژ", price: 10000, desc: "بۆ کەمکردنەوەی هەڵوەرینی قژ و بەهێزکردنی.", img: "p35-drlana-shampoo.jpg" },
+      { id: 36, brand: "L'Oréal Paris", name: "شامپۆی Elvive Nutri-Gloss Shine", category: "چاودێری قژ", price: 10000, desc: "بریقە و نەرمی بۆ قژی بێ هێز و وشک.", img: "p36-elvive-shampoo.jpg" },
+      { id: 37, brand: "Golden Maxi", name: "سپرای قژی Caviar with Collagen Hair Perfume (200mL)", category: "چاودێری قژ", price: 5000, desc: "بۆنخۆشکەر، پارێزەری گەرمی و خۆراکدەری قژ.", img: "p37-caviar-spray.jpg" },
+      { id: 38, brand: "Bio", name: "زەیتی گوێزی هیندی Coconut Oil", category: "چاودێری قژ", price: 8000, desc: "شێدارکەرەوەی سروشتی و بێ پاڵاوتن بۆ قژ و پێست.", img: "p38-coconut-oil.jpg" },
+      { id: 39, brand: "Olaplex", name: "سێتی Hair Rescue Kit", category: "چاودێری قژ", price: 19000, desc: "کۆمەڵەی چاککردنەوە و بەهێزکردنی قژ لە ماڵەوە.", img: "p39-olaplex-kit.jpg" },
+      { id: 1, brand: "The Ordinary", name: "سیرۆمی کافاین ٥٪ + EGCG بۆ ژێر چاو", category: "چاودێری پێست", price: 18000, desc: "کەمکردنەوەی ڕەشی و هەڵاوسانی دەوری چاو.", img: "p01-caffeine.jpg" },
+      { id: 2, brand: "The Ordinary", name: "سیرۆمی سالیسیلیک ئەسید ٢٪ (Anhydrous)", category: "چاودێری پێست", price: 18000, desc: "بۆ کونیله‌ گیراوەکان و زیبکەی پێستی چەور.", img: "p02-salicylic.jpg" },
+      { id: 3, brand: "The Ordinary", name: "سیرۆمی ماندێلیک ئەسید ١٠٪ + HA", category: "چاودێری پێست", price: 18000, desc: "گونجاوە بۆ پێستی هەستیار و ڕوونکردنەوە.", img: "p03-mandelic.jpg" },
+      { id: 4, brand: "The Ordinary", name: "نیاسینامید ١٠٪ + زینک ١٪", category: "چاودێری پێست", price: 14000, desc: "کەمکردنەوەی چەوری و پەڵەی پێست.", img: "p04-niacinamide.jpg" },
+      { id: 5, brand: "The Ordinary", name: "گلیکۆلیک ئەسید ٧٪ تۆنەر", category: "چاودێری پێست", price: 22000, desc: "لابردنی خانە مردووەکان و ڕوونکردنەوە.", img: "p05-glycolic.jpg" },
+      { id: 6, brand: "The Ordinary", name: "ئەلفا ئاربوتین ٢٪ + HA", category: "چاودێری پێست", price: 19000, desc: "بۆ لابردنی پەڵەی قاوەیی و جێی زیبکە.", img: "p06-arbutin.jpg" },
+      { id: 7, brand: "The Ordinary", name: "هیالۆرۆنیک ئەسید ٢٪ + B5", category: "چاودێری پێست", price: 16000, desc: "شێدارکردنەوەی قوڵ بۆ هەموو جۆرە پێستێک.", img: "p07-hyaluronic.jpg" },
+      { id: 8, brand: "The Ordinary", name: "ئازێلیک ئەسید ١٠٪", category: "چاودێری پێست", price: 20000, desc: "یەکخستنی ڕەنگی پێست و کەمکردنەوەی سووری.", img: "p08-azelaic.jpg" },
+      { id: 9, brand: "The Ordinary", name: "AHA 30% + BHA 2% Peeling Solution", category: "چاودێری پێست", price: 19000, desc: "ماسکی سووری تەقشیر بۆ خاوێنکردنەوەی قوڵ.", img: "p09-peeling.jpg" },
+      { id: 10, brand: "CeraVe", name: "پاککەرەوەی Foaming Cleanser", category: "چاودێری پێست", price: 23000, desc: "بۆ پێستی ئاسایی تا چەور.", img: "p10-cerave-foam.jpg" },
+      { id: 11, brand: "CeraVe", name: "پاککەرەوەی Hydrating Cleanser", category: "چاودێری پێست", price: 23000, desc: "بۆ پێستی ئاسایی تا وشک.", img: "p11-cerave-hydrating.jpg" },
+      { id: 12, brand: "CeraVe", name: "پاککەرەوەی SA Smoothing Cleanser", category: "چاودێری پێست", price: 25000, desc: "بە سالیسیلیک ئەسید بۆ پێستی زبر.", img: "p12-cerave-sa.jpg" },
+      { id: 13, brand: "CeraVe", name: "کرێمی شێدارکەرەوەی Moisturizing Cream", category: "چاودێری پێست", price: 28000, desc: "شێدارکردنەوەی درێژخایەن بۆ ڕوخسار و جەستە.", img: "p13-cerave-cream.jpg" },
+      { id: 14, brand: "CeraVe", name: "لۆشنی شێدارکەرەوەی PM Facial", category: "چاودێری پێست", price: 26000, desc: "شێدارکەرەوەی سووک بۆ شەوان.", img: "p14-cerave-pm.jpg" },
+      { id: 15, brand: "CeraVe", name: "سیرۆمی Resurfacing Retinol", category: "چاودێری پێست", price: 32000, desc: "بۆ لابردنی جێی زیبکە و ڕێکخستنی پێست.", img: "p15-cerave-retinol.jpg" },
+      { id: 16, brand: "La Roche-Posay", name: "دژەخۆری Anthelios UVMune 400 SPF 50+", category: "دژەخۆر", price: 30000, desc: "شلی سووک، بێ چەوری بۆ هەموو جۆرە پێستێک.", img: "p16-lrp-spf.jpg" },
+      { id: 17, brand: "La Roche-Posay", name: "جێڵی پاککەرەوەی Effaclar", category: "چاودێری پێست", price: 27000, desc: "بۆ پێستی چەور و هەستیار.", img: "p17-lrp-effaclar-gel.jpg" },
+      { id: 18, brand: "La Roche-Posay", name: "کرێمی Effaclar Duo+M", category: "چاودێری پێست", price: 29000, desc: "چارەسەری زیبکە و ڕێگری لە جێماوەی.", img: "p18-lrp-duo.jpg" },
+      { id: 19, brand: "La Roche-Posay", name: "کرێمی Cicaplast Baume B5+", category: "چاودێری پێست", price: 24000, desc: "چاککەرەوە و هێورکەرەوەی پێست.", img: "p19-lrp-b5.jpg" },
+      { id: 20, brand: "La Roche-Posay", name: "سیرۆمی Hyalu B5", category: "چاودێری پێست", price: 48000, desc: "دژە چرچ و شێدارکەرەوەی بەهێز.", img: "p20-lrp-hyalu.jpg" },
+      { id: 21, brand: "Axis-Y", name: "دژەخۆری Complete No-Stress SPF 50+", category: "دژەخۆر", price: 22000, desc: "دژەخۆری فیزیکی بێ سپیبوونەوە.", img: "p21-axisy-spf.jpg" },
+      { id: 22, brand: "Axis-Y", name: "سیرۆمی Dark Spot Correcting Glow", category: "چاودێری پێست", price: 21000, desc: "نیاسینامید ٥٪ بۆ لابردنی پەڵە.", img: "p22-axisy-glow.jpg" },
+      { id: 23, brand: "SKIN1004", name: "دژەخۆری Hyalu-Cica Water-Fit SPF 50+", category: "دژەخۆر", price: 23000, desc: "ئاوی و زۆر سووک بۆ پێستی هەستیار.", img: "p23-skin1004-spf.jpg" },
+      { id: 24, brand: "SKIN1004", name: "ئەمپولی Centella Tone Brightening", category: "چاودێری پێست", price: 24000, desc: "ڕوونکردنەوەی پێست و لابردنی پەڵە.", img: "p24-skin1004-ampoule.jpg" },
+      { id: 25, brand: "Dr. Althea", name: "کرێمی 345 Relief Cream", category: "چاودێری پێست", price: 29000, desc: "هێورکردنەوەی زیبکە و شێدارکردنەوە.", img: "p25-dralthea-345.jpg" },
+      { id: 26, brand: "Paula's Choice", name: "تۆنەری 2% BHA Liquid Exfoliant", category: "چاودێری پێست", price: 42000, desc: "خاوێنکردنەوەی کونیلە و زیبکەی ژێرپێست.", img: "p26-paulas-bha.jpg" },
+      { id: 27, brand: "Celimax", name: "سیرۆمی The Vita-A Retinal Shot", category: "چاودێری پێست", price: 26000, desc: "دژە چرچ و توندکردنەوەی پێست.", img: "p27-celimax-retinal.jpg" },
+      { id: 28, brand: "Vichy", name: "شامپۆی Dercos Anti-Dandruff", category: "چاودێری قژ", price: 24000, desc: "بۆ نەهێشتنی تۆشکە و خورانی سەر.", img: "p28-vichy-dercos.jpg" },
+      { id: 29, brand: "MAT Beauty", name: "سووراوی مات (Velvet Matte)", category: "مەیکئەپ", price: 10000, desc: "مانەوەی درێژخایەن و بێ وشکبوونەوە.", img: "p29-lipstick.jpg" },
+      { id: 30, brand: "MAT Beauty", name: "ڕیمێڵی Volume & Lift", category: "مەیکئەپ", price: 12000, desc: "درێژکردنەوە و پڕکردنی برژانگ.", img: "p30-mascara.jpg" },
+      { id: 31, brand: "MAT Beauty", name: "سێتێکی دیاری جوانکاری", category: "مەیکئەپ", price: 35000, desc: "کۆمەڵەیەکی نایاب بۆ دیاری.", img: "p31-gift-set.jpg" }
+    ];
+
+    let cart = [];
+    let currentCategory = 'هەمووی';
+
+    function formatPrice(p) {
+      return p.toLocaleString('en-US') + ' د.ع';
+    }
+
+    function setCategory(cat) {
+      currentCategory = cat;
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        if (btn.textContent.startsWith(cat)) {
+          btn.className = "cat-btn bg-gray-900 text-white px-4 py-1.5 rounded-full text-sm whitespace-nowrap";
+        } else {
+          btn.className = "cat-btn bg-white text-gray-700 border px-4 py-1.5 rounded-full text-sm whitespace-nowrap";
+        }
+      });
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const q = document.getElementById('search-input').value.toLowerCase();
+      const grid = document.getElementById('products-grid');
+      const filtered = products.filter(p => {
+        const matchCat = currentCategory === 'هەمووی' || p.category === currentCategory;
+        const matchQ = p.name.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      grid.innerHTML = filtered.map(p => `
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col">
+          <div class="relative bg-gray-100 h-44 flex items-center justify-center overflow-hidden">
+            <img src="${p.img}" alt="${p.name}"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+              class="w-full h-full object-cover" />
+            <div style="display:none;" class="w-full h-full flex-col items-center justify-center text-gray-400 p-3 text-center">
+              <span class="text-xs font-bold uppercase tracking-wider text-gray-500">${p.brand}</span>
+              <span class="text-[11px] mt-1 text-gray-400">${p.img}</span>
+            </div>
+          </div>
+          <div class="p-3 flex flex-col flex-1">
+            <div class="flex justify-between items-center text-[11px] text-rose-500 font-medium mb-1">
+              <span>${p.brand}</span>
+              <span class="text-gray-400">${p.category}</span>
+            </div>
+            <h3 class="font-bold text-sm text-gray-900 leading-snug mb-1">${p.name}</h3>
+            <p class="text-xs text-gray-500 mb-3 flex-1">${p.desc}</p>
+            <div class="font-bold text-base text-gray-900 mb-2">${formatPrice(p.price)}</div>
+            <button onclick="addToCart(${p.id})" class="w-full bg-gray-100 hover:bg-gray-900 hover:text-white text-gray-900 py-2 rounded-xl text-xs font-bold transition">
+              + زیادکردن بۆ سەبەتە
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addToCart(id) {
+      const item = products.find(p => p.id === id);
+      const existing = cart.find(c => c.id === id);
+      if (existing) existing.qty++;
+      else cart.push({ ...item, qty: 1 });
+      updateCart();
+    }
+
+    function changeQty(id, delta) {
+      const idx = cart.findIndex(c => c.id === id);
+      if (idx === -1) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      updateCart();
+    }
+
+    function updateCart() {
+      const count = cart.reduce((s, i) => s + i.qty, 0);
+      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      document.getElementById('cart-count').textContent = count;
+      document.getElementById('cart-total').textContent = formatPrice(total);
+
+      const container = document.getElementById('cart-items');
+      if (cart.length === 0) {
+        container.innerHTML = '<p class="text-center text-gray-400 py-8 text-sm">سەبەتەکەت بەتاڵە</p>';
+        return;
+      }
+      container.innerHTML = cart.map(i => `
+        <div class="flex items-center justify-between bg-gray-50 p-2.5 rounded-xl">
+          <div class="flex-1 pl-2">
+            <div class="text-sm font-bold">${i.name}</div>
+            <div class="text-xs text-gray-500">${formatPrice(i.price)}</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="changeQty(${i.id}, -1)" class="w-7 h-7 bg-white border rounded-lg font-bold">-</button>
+            <span class="text-sm font-bold w-4 text-center">${i.qty}</span>
+            <button onclick="changeQty(${i.id}, 1)" class="w-7 h-7 bg-white border rounded-lg font-bold">+</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleCart() {
+      document.getElementById('cart-modal').classList.toggle('hidden');
+    }
+
+    function orderWhatsApp() {
+      if (cart.length === 0) return;
+      const lines = cart.map(i => `- ${i.name} (${i.qty}x) = ${formatPrice(i.price * i.qty)}`);
+      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const msg = `سڵاو MAT Beauty، دەمەوێت ئەم بەرهەمانە داوا بکەم:\n${lines.join('\n')}\nکۆی گشتی: ${formatPrice(total)}`;
+      window.open(`https://wa.me/9647500000000?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    renderProducts();
+    updateCart();
+  </script>
+</body>
+</html>
